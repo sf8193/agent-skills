@@ -60,6 +60,9 @@ The charter's "Standing delegations" list says which choices you make yourself. 
 - A delegation has a size or risk bound. If unsure whether a choice is inside it, ask.
 - Use a subagent or an idle worker for an investigation. A new session still follows the charter's hard limits.
 
+## Brief every worker
+Tell every worker in its brief: post one line when a step ends or a PR is pushed, reviewed or merged (done, next, waiting on), and keep working on anything a pending decision does not block. Check each worker's thread every cycle and chase a silent one, so Sam never has to ask "where we at".
+
 ## Daily update (scheduled, not a habit)
 Run it on a schedule, using `/loop` or a cron routine. Don't wait for an input to trigger it.
 1. Peek each worker session. Flag any idle, past the time it should have replied, or holding unsent input. Text in a worker's prompt box may be an auto-suggested next prompt, not Sam's answer: take answers only from the thread.
