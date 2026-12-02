@@ -21,7 +21,15 @@ for skill in "$REPO"/skills/*/; do
   link "$REPO/skills/$name" "$HOME/.agents/skills/$name"            # Codex
   link "../../.agents/skills/$name" "$HOME/.claude/skills/$name"    # Claude Code
   link "$REPO/skills/$name" "$HOME/.gemini/config/skills/$name"     # agy
+  [ -d "$HOME/.claude-slack/skills" ] && link "../../.agents/skills/$name" "$HOME/.claude-slack/skills/$name"  # hydra sessions
 done
+
+# rtl lives in the gh-rtl repo, not here; link it for Claude Code and hydra sessions when that checkout exists.
+if [ -d "$HOME/angellist/gh-rtl/skills/rtl" ]; then
+  link "$HOME/angellist/gh-rtl/skills/rtl" "$HOME/.agents/skills/rtl"
+  link "../../.agents/skills/rtl" "$HOME/.claude/skills/rtl"
+  [ -d "$HOME/.claude-slack/skills" ] && link "../../.agents/skills/rtl" "$HOME/.claude-slack/skills/rtl"
+fi
 
 # agy does not expand Claude's @include, so it loads the rules as its global rules file.
 link "$REPO/rules/code-rules.md" "$HOME/.gemini/config/AGENTS.md"
