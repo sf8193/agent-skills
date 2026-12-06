@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Links every skill in skills/ into Claude Code, Codex and agy, and the shared code rules into agy.
-# Safe to rerun: it replaces only symlinks, and skips (with a warning) anything that is a real file or folder.
+# Links every skill in skills/ into Claude Code, Codex and agy, and builds the shared rules into Codex's and agy's global rules files.
+# Safe to rerun: it replaces only symlinks and the rules files it built itself, and skips (with a warning) any other real file or folder.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
@@ -31,8 +31,21 @@ if [ -d "$HOME/angellist/gh-rtl/skills/rtl" ]; then
   [ -d "$HOME/.claude-slack/skills" ] && link "../../.agents/skills/rtl" "$HOME/.claude-slack/skills/rtl"
 fi
 
-# agy does not expand Claude's @include, so it loads the rules as its global rules file.
-link "$REPO/rules/code-rules.md" "$HOME/.gemini/config/AGENTS.md"
+# Codex and agy do not expand Claude's @include, so each gets the rules as one built file. Rerun this script after editing rules/.
+MARK='<!-- built by agent-skills install.sh: edit rules/*.md, then rerun it -->'
+build_rules() { # build_rules <destination>
+  local dest="$1"
+  if [ -e "$dest" ] && [ ! -L "$dest" ] && ! grep -qF "$MARK" "$dest"; then
+    echo "skip $dest (exists and was not built by this script)"
+    return
+  fi
+  mkdir -p "$(dirname "$dest")"
+  rm -f "$dest" # a symlink here would otherwise be written through into the rules file it points to
+  { echo "$MARK"; cat "$REPO/rules/code-rules.md"; echo; cat "$REPO/rules/working-rules.md"; } > "$dest"
+  echo "build $dest"
+}
+build_rules "$HOME/.gemini/config/AGENTS.md" # agy
+build_rules "$HOME/.codex/AGENTS.md"         # Codex
 
 cat <<EOF
 
