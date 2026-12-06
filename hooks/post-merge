@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-# Rebuilds the Codex and agy rules files whenever rules/ may have changed (commit, pull, rebase). Never blocks git.
-cd "$(git rev-parse --show-toplevel)" && ./install.sh >/dev/null 2>&1 || echo "agent-skills hook: install.sh failed; run it by hand" >&2
-exit 0

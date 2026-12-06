@@ -31,9 +31,6 @@ if [ -d "$HOME/angellist/gh-rtl/skills/rtl" ]; then
   [ -d "$HOME/.claude-slack/skills" ] && link "../../.agents/skills/rtl" "$HOME/.claude-slack/skills/rtl"
 fi
 
-# Git runs this script after every commit, pull and rebase here, so the built rules files never go stale.
-git -C "$REPO" config core.hooksPath hooks
-
 # Codex and agy do not expand Claude's @include, so each gets the rules as one built file. Rerun this script after editing rules/.
 MARK='<!-- built by agent-skills install.sh: edit rules/*.md, then rerun it -->'
 build_rules() { # build_rules <destination>
