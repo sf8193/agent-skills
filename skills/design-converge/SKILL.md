@@ -28,6 +28,8 @@ Cut the problem three ways:
 - **By outside boundary:** each system we talk to. Each is a piece with its own contract.
 - **By shared fact:** each stored fact is a piece, with exactly one owner.
 
+**Ownership page (one page, agreed with the user with the tree).** A diagram plus a table with a row per part (for example Payment, Execution, the service we call, the outside provider). Each row lists the facts that part owns and what crosses to its neighbours, with a one-line contract. Every leaf must fit inside it. A leaf that needs a part to own a new fact stops, and the page changes first, with the user's OK.
+
 A leaf is the smallest piece. A parent is leaves joined. Next to each leaf, name **what already does this job** in the code (its legacy twin) and where the new feature differs. Most leaves differ in nothing. List the tree and **get the user's agreement on it before solving anything**: they add, merge or drop pieces. A wrong tree costs more than a wrong answer.
 
 ## 3. Solve the leaves bottom-up, one at a time
@@ -43,6 +45,9 @@ Settle yourself everything the code answers, and log it. Ask the user only what 
 
 ## 4. Compose upward
 At each parent, check every **joint**: two pieces may meet only through one stored fact with one owner, or one event. If you can't name what crosses, they are coupled, so redesign. A hidden shared effect (one piece changing numbers another piece reads) is a defect. Also check what runs next after each leaf's last step (a desk, a job, a webhook) and that it still makes sense.
+
+## 4b. Check against the ownership page
+Re-read the page against the composed design: no fact has two owners, and every crossing is the contract on the page.
 
 ## 5. Assemble and audit once
 Write the design doc: the flow, a piece table (contract, owner of each fact, lines), rollout, what is out of scope, and the claim the design makes ("fixes class X, not Y"). Run the `error-census` skill if it adds an error return, guard, retry or page. Then one fresh agent audits the assembled design against every case, with a verdict each (**same / fixed / changed (intentional) / out of scope / REGRESSION / GAP**) and the code path for each problem.
