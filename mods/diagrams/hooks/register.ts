@@ -1,10 +1,11 @@
 // Personal hydra mod (mods.local/diagrams, gitignored): a .mmd file written or edited in a session is
-// rendered to a PNG and posted to the chat of that session's last Discord message.
+// rendered to a PNG and posted to the chat of that session's last Discord or Slack message.
+// A file written by a shell command is found by the .mmd path in the command text.
 import type { On } from 'claude-code'
-import { isMermaidFile, lastChat } from './diagram.ts'
+import { isMermaidFile, lastChat, mermaidPaths } from './diagram.ts'
 
 const BRIDGE = 'plugin:discord:discord'
-const MMDC = 'mmdc' // Mermaid CLI: npm i -g @mermaid-js/mermaid-cli
+// PNGs go here, which settings.json denies for Read, so a rendered diagram can't be opened into context.
 
 let chat: string | undefined
 // Last posted text per file: an edit that leaves the diagram unchanged posts nothing.
@@ -16,21 +17,33 @@ export function register(on: On) {
     return next(e)
   })
 
+  // Renders one .mmd file and posts it to the chat. A missing file or unchanged text posts nothing.
+  const render = async ($: Parameters<Parameters<On>[2]>[0], path: string) => {
+    if (!chat || !isMermaidFile(path)) return
+    const text = await $.fs.read(path).catch(() => undefined)
+    if (text === undefined || posted.get(path) === text) return
+    const home = await $.env.get('HOME')
+    const MMDC = `${home}/.npm-global/bin/mmdc`
+    const name = path.split('/').at(-1)!.replace(/\.mmd$/, '')
+    const png = `${home}/.claude/diagrams/${name}.png`
+    const run = await $.process.run([MMDC, '-i', path, '-o', png, '-b', 'white', '-s', '2'])
+    posted.set(path, text)
+    await $.mcp.call(BRIDGE, 'reply', run.exitCode === 0
+      ? { chat_id: chat, text: `Diagram: ${name}`, files: [png] }
+      : { chat_id: chat, text: `Diagram ${name} failed to render:\n${run.stderr.slice(0, 500)}` })
+  }
+
   for (const tool of ['Write', 'Edit'] as const) {
     on('tool.call', { tool }, async ($, e, next) => {
       const r = await next(e)
-      if (r.deny || r.isError || !chat || !isMermaidFile(e.file_path)) return r
-      const text = await $.fs.read(e.file_path)
-      if (posted.get(e.file_path) === text) return r
-      const name = e.file_path.split('/').at(-1)!.replace(/\.mmd$/, '')
-      // PNGs go here; deny Read on it in settings.json so a rendered diagram can't be opened into context.
-      const png = `${await $.env.get('HOME')}/.claude/diagrams/${name}.png`
-      const run = await $.process.run([MMDC, '-i', e.file_path, '-o', png, '-b', 'white', '-s', '2'])
-      posted.set(e.file_path, text)
-      await $.mcp.call(BRIDGE, 'reply', run.exitCode === 0
-        ? { chat_id: chat, text: `Diagram: ${name}`, files: [png] }
-        : { chat_id: chat, text: `Diagram ${name} failed to render:\n${run.stderr.slice(0, 500)}` })
+      if (!r.deny && !r.isError) await render($, e.file_path)
       return r
     })
   }
+
+  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    const r = await next(e)
+    if (!r.deny && !r.isError) for (const p of mermaidPaths(e.command, await $.env.get('HOME'))) await render($, p)
+    return r
+  })
 }
