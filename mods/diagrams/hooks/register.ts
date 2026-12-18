@@ -42,9 +42,16 @@ export function register(on: On) {
     })
   }
 
+  // Only a .mmd file the command changed: one it merely reads (`git diff x.mmd`, `cat x.mmd`) posts nothing.
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    const paths = mermaidPaths(e.command, await $.env.get('HOME'))
+    const before = await Promise.all(paths.map(p => $.fs.read(p).catch(() => undefined)))
     const r = await next(e)
-    if (!r.deny && !r.isError) for (const p of mermaidPaths(e.command, await $.env.get('HOME'))) await render($, p).catch(err => $.ui.log(`diagram ${p}: ${err}`))
+    if (r.deny || r.isError) return r
+    for (const [i, p] of paths.entries()) {
+      if (await $.fs.read(p).catch(() => undefined) === before[i]) continue
+      await render($, p).catch(err => $.ui.log(`diagram ${p}: ${err}`))
+    }
     return r
   })
 }
