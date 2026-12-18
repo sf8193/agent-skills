@@ -11,39 +11,40 @@ let chat: string | undefined
 // Last posted text per file: an edit that leaves the diagram unchanged posts nothing.
 const posted = new Map<string, string>()
 
+// Renders one .mmd file and posts it to the chat. A missing file or unchanged text posts nothing.
+// Top-level: Claude Code refuses to load a mod that passes $ to a function declared inside register.
+async function render($: Parameters<Parameters<On>[2]>[0], path: string) {
+  if (!chat || !isMermaidFile(path)) return
+  const text = await $.fs.read(path).catch(() => undefined)
+  if (text === undefined || posted.get(path) === text) return
+  const home = await $.env.get('HOME')
+  const MMDC = `${home}/.npm-global/bin/mmdc`
+  const name = path.split('/').at(-1)!.replace(/\.mmd$/, '')
+  const png = `${home}/.claude/diagrams/${name}.png`
+  const run = await $.process.run([MMDC, '-i', path, '-o', png, '-b', 'white', '-s', '2'])
+  posted.set(path, text)
+  await $.mcp.call(BRIDGE, 'reply', run.exitCode === 0
+    ? { chat_id: chat, text: `Diagram: ${name}`, files: [png] }
+    : { chat_id: chat, text: `Diagram ${name} failed to render:\n${run.stderr.slice(0, 500)}` })
+}
+
 export function register(on: On) {
   on('prompt.submit', async ($, e, next) => {
     chat = lastChat(e.text) ?? chat
     return next(e)
   })
 
-  // Renders one .mmd file and posts it to the chat. A missing file or unchanged text posts nothing.
-  const render = async ($: Parameters<Parameters<On>[2]>[0], path: string) => {
-    if (!chat || !isMermaidFile(path)) return
-    const text = await $.fs.read(path).catch(() => undefined)
-    if (text === undefined || posted.get(path) === text) return
-    const home = await $.env.get('HOME')
-    const MMDC = `${home}/.npm-global/bin/mmdc`
-    const name = path.split('/').at(-1)!.replace(/\.mmd$/, '')
-    const png = `${home}/.claude/diagrams/${name}.png`
-    const run = await $.process.run([MMDC, '-i', path, '-o', png, '-b', 'white', '-s', '2'])
-    posted.set(path, text)
-    await $.mcp.call(BRIDGE, 'reply', run.exitCode === 0
-      ? { chat_id: chat, text: `Diagram: ${name}`, files: [png] }
-      : { chat_id: chat, text: `Diagram ${name} failed to render:\n${run.stderr.slice(0, 500)}` })
-  }
-
   for (const tool of ['Write', 'Edit'] as const) {
     on('tool.call', { tool }, async ($, e, next) => {
       const r = await next(e)
-      if (!r.deny && !r.isError) await render($, e.file_path)
+      if (!r.deny && !r.isError) await render($, e.file_path).catch(err => $.ui.log(`diagram ${e.file_path}: ${err}`))
       return r
     })
   }
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const r = await next(e)
-    if (!r.deny && !r.isError) for (const p of mermaidPaths(e.command, await $.env.get('HOME'))) await render($, p)
+    if (!r.deny && !r.isError) for (const p of mermaidPaths(e.command, await $.env.get('HOME'))) await render($, p).catch(err => $.ui.log(`diagram ${p}: ${err}`))
     return r
   })
 }
