@@ -39,7 +39,7 @@ For each mistake, grep `~/trading/CLAUDE.md` (Codex reads it via the `AGENTS.md`
 
 ## 4. Propose
 
-If there is no finding, post exactly `nothing actionable` and nothing else (Sam kills the session to finish it; no summary, no explanation of the kill). Otherwise post to Sam's chat (main channel, or the thread that asked), one block per finding:
+If there is no finding, post nothing at all: no "nothing actionable", no one-line note, even if the on-kill hook says "one line if none" (Sam's rule, Sep 28 2026). The weekly sweep still reports its results as usual. Otherwise post to Sam's chat (main channel, or the thread that asked), one block per finding:
 
 ```
 **<one-line lesson>**
