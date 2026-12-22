@@ -1,6 +1,6 @@
 # agent-skills
 
-Eight Claude Code / Codex skills and two Claude Code mods. `design-converge` and `verified-steps` work as a pair for risky changes, and both call `error-census`. `overnight-steps` runs a user-supplied list unattended through `verified-steps`. `retro` turns your corrections into durable rules. `pr-review` reviews a PR or a stack.
+Nine Claude Code / Codex skills and two Claude Code mods. `design-converge` and `verified-steps` work as a pair for risky changes, and both call `error-census`. `overnight-steps` runs a user-supplied list unattended through `verified-steps`. `retro` turns your corrections into durable rules. `pr-review` reviews a PR or a stack.
 
 1. **design-converge** - settle the design first. Case matrix from the real code, design doc with pseudocode, audit of the design against every case, a written critique from an independent peer, a log of the owner's decisions, and a loop until there are no regressions or gaps. It ends in a `HANDOFF.md` with a step plan.
 2. **verified-steps** - build that plan as small committed steps. Each step is proven mechanically (suite, lint, coverage diff) and then attacked by a fresh adversarial reviewer who must prove every finding by running something, before it is committed.
@@ -10,6 +10,7 @@ Eight Claude Code / Codex skills and two Claude Code mods. `design-converge` and
 6. **explain-code** - show the whole solution before any detail. Pain, a map of 3 to 5 pieces, one real walkthrough, changes per piece, then the decisions. A term check defines every noun the reader hasn't used. `design-converge` calls it.
 7. **project-pm** - act as project manager for a multi-session engineering project: order work in the project's tracker, verify worker reports against the project's rollout ladder, and spot blocked workers.
 8. **pr-review** - adversarially review a PR or a stack. Read the whole production diff, draw the flow as a mermaid diagram, judge architecture and contracts before correctness against the team's code rules (one owner per fact, no impossible-state code, decide then act), prove every finding from a live entry point, mutation-test the specs, post inline comments on the PR that adds each line, then sort the author's replies and own what you got wrong.
+9. **friction-sweep** - find what keeps costing you time across many sessions: a ranked list with your verbatim quotes and a suggested fix each, proposed only. A short recent mode reads the last few hours of live hydra threads and proposes one or two fixes (the `slowdown-review` schedule).
 
 ## Rules
 `rules/code-rules.md` holds the general code rules the skills check against (one owner per fact, total functions, deep modules, safe to run twice). Load it from your agent's rules file: Claude Code with an `@` include in `CLAUDE.md`; agy with a symlink at `~/.gemini/config/AGENTS.md`, since agy does not expand `@path`. `pr-review` reads it when the user has no code rules of their own.
