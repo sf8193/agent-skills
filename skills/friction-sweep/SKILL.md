@@ -37,9 +37,11 @@ Cluster the verified findings with one Sonnet agent: give it the verified list (
 
 ## Recent mode (scheduled, last few hours)
 
-Use it when the message gives a window in hours and a list of live hydra sessions (the `slowdown-review` schedule does). It replaces steps 1 to 6: no pilot, no transcripts, no subagents.
+Use it when the message gives a window in hours and a list of live hydra sessions (the `slowdown-review` schedule does). It replaces steps 1 to 6: no pilot, no subagents.
 
 1. For each listed session, read its thread for the window with fetch_messages (chat_id = the channel and `thread_ts` from its link, as `<channel>:<thread_ts>`), and peek_session to see what it is doing now.
+   Then read its transcript for the window: `SINCE=<window start, UTC ISO> TRIM=400 python3 extract.py <file>`. The file is `~/.claude-slack/projects/*/<claudeSessionId>.jsonl`, with `claudeSessionId` from the session's entry in `~/.claude/channels/slack/sessions.json`. Each turn shows its time, so a long gap between turns is a wait. An `agy` session has no reader yet: use its thread only and say so.
+   Check every hydra warning (silent session, delivery rejected) against what happened next in the thread before counting it. A reply that follows is no slowdown.
 2. Look for minutes lost: a command retried, a wait on CI or a login, work reverted and redone, a question the user answered twice, a correction from the user, a worker blocked on another session.
 3. Pick the one or two slowdowns that cost the most. Find the skill, rule, memory, script or hydra code that let each happen, and read it. Don't guess.
 4. Post at most 6 lines: per slowdown, the session, minutes lost, the cause with its file, and the smallest edit that prevents it. End with a numbered decision per fix, `[pick: yes]`. If nothing cost more than 10 minutes, post nothing.

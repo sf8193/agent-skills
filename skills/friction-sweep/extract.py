@@ -4,6 +4,7 @@ import json, os, re, sys
 from collections import Counter
 
 TRIM = int(os.environ.get("TRIM", "0"))  # TRIM=400 keeps only the first 400 chars of each assistant turn
+SINCE = os.environ.get("SINCE", "")  # SINCE=2026-12-22T15:00 (UTC, ISO) skips rows before it and prefixes each turn with its time
 
 def text(content):
     if isinstance(content, str):
@@ -16,22 +17,25 @@ def rows(path):
             r = json.loads(line)
         except ValueError:
             continue
+        ts = r.get("timestamp", "")
+        if SINCE and ts and ts < SINCE:
+            continue
         p = r.get("payload") or {}
         if p.get("type") == "message" and p.get("role") in ("user", "assistant"):  # Codex
-            yield p["role"], text(p.get("content"))
+            yield p["role"], text(p.get("content")), ts
         elif p.get("type") in ("function_call", "custom_tool_call"):
-            yield "tool", p.get("name", "?")
+            yield "tool", p.get("name", "?"), ts
         elif r.get("type") in ("user", "assistant") and not r.get("isSidechain"):  # Claude
             c = r.get("message", {}).get("content")
             if isinstance(c, list):
                 for b in c:
                     if b.get("type") == "tool_use":
-                        yield "tool", b.get("name", "?")
-            yield r["type"], text(c)
+                        yield "tool", b.get("name", "?"), ts
+            yield r["type"], text(c), ts
 
 def main(path):
     tools = Counter()
-    for role, t in rows(path):
+    for role, t, ts in rows(path):
         if role == "tool":
             tools[t] += 1
             continue
@@ -48,7 +52,7 @@ def main(path):
             tools.clear()
         if role == "assistant" and TRIM and len(t) > TRIM:
             t = t[:TRIM] + " ...[trimmed]"
-        print(f"\n## {role.upper()}\n{t}")
+        print(f"\n## {role.upper()}" + (f" [{ts[11:16]}]" if SINCE and ts else "") + f"\n{t}")
     if tools:
         print(f"   [tools: {', '.join(f'{k}x{v}' for k, v in tools.items())}]")
 
