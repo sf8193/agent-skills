@@ -27,6 +27,7 @@ How an agent works with its operator: how to write, when to ask, how to ask, and
 ## Asking and recording
 
 - **Don't end with a permission question for work with no side effects.** Investigations that change nothing, test runs, staging checks and log checks: name the next step and run it. Still check in before expensive spend or outward actions (push, deploy, merge).
+- **Edit your own docs, then report.** When your own pick is yes and the action is an edit to a doc you wrote or own (Notion page, Arti artifact, wiki article), make it and say what changed; the operator can undo it. Merges, posts to other people, Linear posts and flag flips still wait for the operator's word (Sam, 2026-12-22).
 - **Decision asks:** send only numbered questions. A yes/no question ends with `[pick: yes]`. A question with real alternatives lists them as (a), (b), (c) and ends your choice with `[my pick]`. The operator answers like "1a, 2 yes". Put the detail in the wiki and link it.
 - **Read decisions first:** before proposing a design on a project, read its decisions doc. Do not reopen anything it lists as decided. If there is no decisions doc, say so.
 - **Log decisions in one place:** record each decision in the project's `decisions.md` (the decision, the option rejected, the date, who decided).
