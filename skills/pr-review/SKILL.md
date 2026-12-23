@@ -82,6 +82,7 @@ Raise only the lenses that produce a finding, with file and line; do not list em
   - Examples that fail only alongside others and never alone: candidates to merge or table-drive.
   - Impossible-state code that has its own spec survives, because the spec asserts the impossible case; find those by tracing, not by mutation.
   - Examples no break killed are mostly happy paths. That is not proof they are redundant; say so.
+- **Compare with the base branch.** For every branch the diff adds that stops, returns early or gives up on an external operation (an order, a payment, a write), run the same scenario on the base branch and on the PR head, across the outcomes the outside party can report (for an order: still working, fully filled, partly filled). Table the two results side by side. A row where the PR keeps less of what happened, or leaves live something the base cleaned up, is a finding. Search for sibling branches of the same shape and add them. A spec that asserts the PR's answer does not prove the answer right; mutation only shows a spec notices a change.
 - Name the gaps: the finding no spec would catch.
 
 ## 6. Post comments
