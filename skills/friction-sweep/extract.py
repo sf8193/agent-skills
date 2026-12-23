@@ -57,6 +57,7 @@ def main(path):
         print(f"   [tools: {', '.join(f'{k}x{v}' for k, v in tools.items())}]")
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")  # transcripts can hold lone surrogates from split emoji
     for p in sys.argv[1:]:
         print(f"# {p}")
         main(p)

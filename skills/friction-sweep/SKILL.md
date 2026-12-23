@@ -21,7 +21,7 @@ Run steps 3 to 6 on the 10 largest sessions only. Report the finding count and t
 
 ## 3. Extract
 
-`python3 extract.py <session.jsonl> > $SCRATCH/batches/<n>.md`, grouping sessions into batches of about 200k characters. extract.py keeps user and assistant words and tool-call names. It drops tool output and the user's answers to multiple-choice prompts, so note that as a blind spot in the report.
+`python3 extract.py <session.jsonl> > $SCRATCH/batches/<n>.md`, grouping sessions into batches of about 200k characters. extract.py keeps user and assistant words and tool-call names. It drops tool output and the user's answers to multiple-choice prompts, so note that as a blind spot in the report. Hydra sessions are mostly loop prompts and compaction summaries under USER; the operator speaks as `## SAM.FELDER` (the hydra sender name). Keep only those blocks and the assistant turn before each: on the 10 largest sessions that cut 7.7M characters to 1.4M.
 
 ## 4. Label (Sonnet, parallel, one per batch)
 
